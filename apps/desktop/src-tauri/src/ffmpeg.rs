@@ -80,42 +80,45 @@ impl VideoPreset {
                 video_codec: "libx264".to_string(),
                 audio_codec: "aac".to_string(),
                 bitrate: Some("1M".to_string()),
-                crf: Some(30),
-                scale: Some("720:-1".to_string()),
+                crf: None,
+                scale: Some("720:-2".to_string()),
             },
         ]
     }
 
     pub fn to_ffmpeg_args(&self) -> Vec<String> {
-        let mut args = vec![
-            "-c:v".to_string(),
-            self.video_codec.clone(),
-            "-c:a".to_string(),
-            self.audio_codec.clone(),
-        ];
+        let mut args = vec![];
 
-        if let Some(crf) = self.crf {
-            args.push("-crf".to_string());
-            args.push(crf.to_string());
-        }
-
-        if let Some(bitrate) = &self.bitrate {
-            args.push("-b:v".to_string());
-            args.push(bitrate.clone());
-        }
-
+        // Add scale filter first if present
         if let Some(scale) = &self.scale {
             args.push("-vf".to_string());
             args.push(format!("scale={}", scale));
         }
 
+        // Add codec settings
+        args.push("-c:v".to_string());
+        args.push(self.video_codec.clone());
+        args.push("-c:a".to_string());
+        args.push(self.audio_codec.clone());
+
+        // Add quality settings - use either CRF or bitrate, not both
+        if let Some(bitrate) = &self.bitrate {
+            args.push("-b:v".to_string());
+            args.push(bitrate.clone());
+        } else if let Some(crf) = self.crf {
+            args.push("-crf".to_string());
+            args.push(crf.to_string());
+        }
+
+        // Add encoding preset
+        args.push("-preset".to_string());
+        args.push("medium".to_string());
+
+        // Add format-specific flags
         if self.name == "Web" {
             args.push("-movflags".to_string());
             args.push("+faststart".to_string());
         }
-
-        args.push("-preset".to_string());
-        args.push("medium".to_string());
 
         args
     }
