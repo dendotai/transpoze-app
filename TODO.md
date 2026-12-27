@@ -74,5 +74,3 @@
 
 - [ ] PSP mode should be enabled by clicking 3 time on the app icon
 - [ ] When PSP mode is enable, the icon should change to psp icon
-
-[Log] Job details: – {id: "5119488d-4f8c-4263-80be-93bd99ea93b0", thumbnailPath: "/Users/den/Library/Caches/app.transpoze/thumbnails/5119488d-4f8c-4263-80be-93bd99ea93b0.jpg"} (Queue.tsx, line 41)
